@@ -29,12 +29,12 @@ class MainViewModel(
         private const val PAGE_TWEET_COUNT = 5
     }
 
-    init {
+    fun initialize(){
         loadUser()
         loadTweets()
     }
 
-    private fun loadUser() {
+   private fun loadUser() {
         viewModelScope.launch {
             _userState.value = MainScreenState.Loading
             try {
@@ -69,17 +69,17 @@ class MainViewModel(
 
     fun loadMoreTweets() {
         if(currVisibleTweets.size >= cachedTweets.size){
-            Log.d("PAGER", "Fin alcanzado, no hay más items")
+            //Log.d("PAGER", "Fin alcanzado, no hay más items")
             return
         }
 
-        Log.d("PAGER", "Cargando batch, Valor Actual: ${currVisibleTweets.size}")
+        //Log.d("PAGER", "Cargando batch, Valor Actual: ${currVisibleTweets.size}")
 
         val startPos = currVisibleTweets.size
         val endPos = (startPos + PAGE_TWEET_COUNT).coerceAtMost(cachedTweets.size)
 
         val newBatch = cachedTweets.subList(startPos, endPos)
-        Log.d("PAGER", "Nuevo Tamaño Detectado: ${currVisibleTweets.size}")
+        //Log.d("PAGER", "Nuevo Tamaño Detectado: ${currVisibleTweets.size}")
 
         currVisibleTweets.addAll(newBatch)
         _tweetState.value = MainScreenState.Success(currVisibleTweets.toList())

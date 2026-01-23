@@ -80,11 +80,11 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver.junit4)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
-    implementation(libs.retrofit.converter.gson)
     implementation(libs.moshi)
     ksp(libs.moshi.codegen)
 
     testImplementation(libs.mockk)
+    androidTestImplementation(libs.mockkandroid)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

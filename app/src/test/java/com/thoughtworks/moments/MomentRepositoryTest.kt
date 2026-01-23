@@ -3,6 +3,7 @@ package com.thoughtworks.moments
 import com.thoughtworks.moments.api.MomentRepository
 import com.thoughtworks.moments.api.MomentService
 import com.thoughtworks.moments.api.entry.Tweet
+import com.thoughtworks.moments.api.entry.TweetSender
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.junit4.MockWebServerRule
@@ -17,43 +18,43 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 class MomentRepositoryTest {
 
 
-  @get:Rule
-  val serverRule = MockWebServerRule()
+    @get:Rule
+    val serverRule = MockWebServerRule()
 
-  private val retrofit by lazy {
-    Retrofit.Builder()
-      .baseUrl(serverRule.server.url("/"))
-      .addConverterFactory(MoshiConverterFactory.create())
-      .build()
-  }
+    private val retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(serverRule.server.url("/"))
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
 
-  //TODO: Pass this fake instance to moment repository
-  private val momentService by lazy {
-    retrofit.create(MomentService::class.java)
-  }
-  private val momentRepository: MomentRepository by lazy {
-    MomentRepository()
-  }
+    //TODO: Pass this fake instance to moment repository
+    private val momentService by lazy {
+        retrofit.create(MomentService::class.java)
+    }
+    private val momentRepository: MomentRepository by lazy {
+        MomentRepository(momentService)
+    }
 
-  @Test
-  fun fetchTweetsCallCorrectApi() = runTest {
-    val server = serverRule.server
+    @Test
+    fun fetchTweetsCallCorrectApi() = runTest {
+        val server = serverRule.server
 
-    server.enqueue(MockResponse(200, body = "[]"))
+        server.enqueue(MockResponse(200, body = "[]"))
 
-    val momentRepository = MomentRepository()
-    momentRepository.fetchTweets()
+        val momentRepository = MomentRepository(momentService)
+        momentRepository.fetchTweets()
 
-    val request = server.takeRequest()
+        val request = server.takeRequest()
 
-    Assert.assertEquals("/user/jsmith/tweets", request.path)
-  }
+        Assert.assertEquals("/user/jsmith/tweets", request.path)
+    }
 
-  @Test
-  fun parseResponseFromFetchTweets() = runTest {
-    val server = serverRule.server
+    @Test
+    fun parseResponseFromFetchTweets() = runTest {
+        val server = serverRule.server
 
-    val responseBody = """
+        val responseBody = """
       [
         {
           "sender": {
@@ -81,18 +82,25 @@ class MomentRepositoryTest {
       ]
     """.trimIndent()
 
-    server.enqueue(MockResponse(200, body = responseBody))
+        server.enqueue(MockResponse(200, body = responseBody))
 
-    //TODO: Test data returned from fetchTweets()
-    momentRepository.fetchTweets()
-  }
+        //TODO: Test data returned from fetchTweets()
+        val tweets = momentRepository.fetchTweets()
+        Assert.assertEquals("Debe devolver 1 tweet", 1, tweets.size)
 
-  // TODO: Make this test green!
-  @Test
-  fun skipContentWithMalformedJson() = runTest {
-    val server = serverRule.server
+        val tweet = tweets.first()
+        Assert.assertEquals("test-tweet", tweet.content)
+        Assert.assertEquals("test-nick", tweet.sender?.nick)
+        Assert.assertEquals("test-image-url-one", tweet.images.first().url)
+        Assert.assertEquals("test-comment", tweet.comments.first().content)
+    }
 
-    val responseBody = """
+    // TODO: Make this test green!
+    @Test
+    fun skipContentWithMalformedJson() = runTest {
+        val server = serverRule.server
+
+        val responseBody = """
       [
         {
           "content": "test-tweet"
@@ -103,14 +111,21 @@ class MomentRepositoryTest {
       ]
     """.trimIndent()
 
-    server.enqueue(MockResponse(200, body = responseBody))
+        server.enqueue(MockResponse(200, body = responseBody))
 
-    val momentRepository = MomentRepository()
+        val momentRepository = MomentRepository(momentService)
 
-    val actual = momentRepository.fetchTweets()
+        val actual = momentRepository.fetchTweets()
 
-    val expected = Tweet(content = "test-tweet")
+        val expected = listOf(
+            Tweet(
+            content = "test-tweet",
+            sender = null,
+            images = emptyList(),
+            comments = emptyList()
+            )
+        )
 
-    Assert.assertEquals(expected, actual)
-  }
+        Assert.assertEquals(expected, actual)
+    }
 }

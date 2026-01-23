@@ -1,6 +1,7 @@
 package com.thoughtworks.moments.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,13 +36,18 @@ fun MainScreen(
     val userState by mainViewModel.userState.collectAsStateWithLifecycle()
     val tweetsState by mainViewModel.tweetsState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
-    var tweets by remember { mutableStateOf(emptyList<Tweet>()) }
-    var user by remember { mutableStateOf<User?>(null) }
     val endOfListReached by remember {
         derivedStateOf {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == listState.layoutInfo.totalItemsCount - 1
         }
     }
+
+    LaunchedEffect(Unit) {
+        mainViewModel.initialize()
+    }
+
+    val currentTweets = (tweetsState as? MainScreenState.Success)?.data ?: emptyList()
+    var currentUser = (userState as? MainScreenState.Success)?.data
 
     LaunchedEffect(endOfListReached) {
         if (endOfListReached) {
@@ -57,27 +64,14 @@ fun MainScreen(
             contentPadding = PaddingValues(bottom = 16.dp)
 
         ) {
-            when(val twtState = tweetsState){
-                is MainScreenState.Loading -> {}
-                is MainScreenState.Success -> {
-                    tweets = twtState.data
-                }
-                is MainScreenState.Error -> {}
-            }
-            items(tweets.size + 1) { index ->
+            items(currentTweets.size + 1) { index ->
                 if (index == 0) {
-                    when(val usrState = userState){
-                        is MainScreenState.Loading -> {}
-                        is MainScreenState.Success -> {
-                            user = usrState.data
-                            user?.let { it ->
-                                UserHeader(it)
-                            }
-                        }
-                        is MainScreenState.Error -> {}
+                    currentUser?.let {
+                        UserHeader(currentUser)
                     }
+
                 } else {
-                    TweetItem(tweets[index - 1])
+                    TweetItem(currentTweets[index - 1])
                 }
             }
         }
