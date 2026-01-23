@@ -16,10 +16,10 @@ class MainViewModel(
     private const val PAGE_TWEET_COUNT = 5
   }
 
-  init {
-    loadUser()
-    loadTweets()
-  }
+    fun initialize(){
+        loadUser()
+        loadTweets()
+    }
 
   val user: MutableStateFlow<User?> = MutableStateFlow(null)
 

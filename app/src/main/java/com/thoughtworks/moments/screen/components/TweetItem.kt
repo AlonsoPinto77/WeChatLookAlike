@@ -59,10 +59,13 @@ private fun ImageGrid(imageUrl: List<String>) {
 }
 
 
-@Preview
+/*@Preview
 @Composable
 fun TweetItemPreview() {
   TweetItem(
-    tweet = Tweet(content = "Some content")
+    tweet = Tweet(
+        content = "Some content",
+
+    )
   )
-}
+}*/

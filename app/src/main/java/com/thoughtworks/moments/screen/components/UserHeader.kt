@@ -19,8 +19,8 @@ fun UserHeader(user: User) {
 
     // TODO: Load user image here
     AsyncImage(
-      model = "",
-      contentDescription = null,
+      model = user.avatar,
+      contentDescription = "${user.avatar}",
       modifier = Modifier.size(128.dp)
     )
   }
@@ -30,5 +30,10 @@ fun UserHeader(user: User) {
 @Composable
 fun UserHeaderPreview() {
   // TODO: Can we have a preview for a sample image?
-  UserHeader(user = User(username = "John Doe"))
+  UserHeader(user = User(
+      username = "John Doe",
+      avatar = "user avatar",
+      nick = "user nick",
+      profileImage = "prof_image"
+      ))
 }
