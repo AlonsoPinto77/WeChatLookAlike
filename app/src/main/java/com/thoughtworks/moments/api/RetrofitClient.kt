@@ -7,7 +7,8 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 
 object RetrofitClient {
 
-  private const val BASE_URL = "http://10.0.2.2:2727/"
+
+  private const val BASE_URL = "http://192.168.31.182:2727/"
   private var _instance: Retrofit? = null
 
   val instance: Retrofit

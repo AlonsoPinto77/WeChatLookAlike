@@ -3,16 +3,14 @@ package com.thoughtworks.moments.api
 import com.thoughtworks.moments.api.entry.Tweet
 import com.thoughtworks.moments.api.entry.User
 
-class MomentRepository {
+open class MomentRepository(private val momentService: MomentService = RetrofitClient.instance.create(MomentService::class.java)) {
 
-  private val momentService = RetrofitClient.instance.create(MomentService::class.java)
-
-  suspend fun fetchUser(): User {
+  open suspend fun fetchUser(): User {
     return momentService.user("jsmith")
   }
 
-  suspend fun fetchTweets(): List<Tweet> {
-    return momentService.tweets("jsmith")
+  open suspend fun fetchTweets(): List<Tweet> {
+    return momentService.tweets("jsmith").filter { !it.content.isNullOrEmpty() }
   }
 
 }
