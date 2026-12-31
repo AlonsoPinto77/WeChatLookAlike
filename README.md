@@ -23,7 +23,7 @@
 
 The code is an Android app which looks like Wechat Moments page.
 
-We have some requirements during building this app, and you should also try to follow these requirements:
+Followed these requirements:
 
 #### Project overview
 
